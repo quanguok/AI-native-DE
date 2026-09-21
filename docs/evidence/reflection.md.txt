@@ -1,0 +1,16 @@
+Reflection – Session 01
+1. Khó khăn khi cài Docker/DBeaver và cách xử lý
+
+Vì mới bắt đầu học về Database và Docker nên ban đầu em khá bối rối khi làm bài. Em chưa hiểu rõ Docker dùng để làm gì và cũng chưa quen với các câu lệnh trong Command Prompt. Khi chạy PostgreSQL bằng Docker, em gặp khó khăn trong việc kiểm tra container đã chạy hay chưa. Khi kết nối bằng DBeaver, em cũng chưa biết điền các thông tin Host, Port, Database, User và Password như thế nào. Em đã đọc lại yêu cầu của bài, kiểm tra từng thông tin và sử dụng docker compose ps để kiểm tra trạng thái container. Sau đó, em đã kết nối được với database.
+
+2. Lựa chọn data type cho tiền tệ, thời gian và ID
+
+Lúc đầu em chưa hiểu rõ tại sao mỗi loại dữ liệu lại cần một data type khác nhau. Sau khi tìm hiểu, em chọn DECIMAL cho tiền tệ vì cần lưu giá trị chính xác, tránh sai số khi tính toán. Với thời gian, em sử dụng TIMESTAMP vì có thể lưu cả ngày và giờ, ví dụ created_at. Với ID, em sử dụng INT hoặc SERIAL vì ID thường là số nguyên và dùng để phân biệt các bản ghi. Ví dụ, sản phẩm có id = 1, id = 2, id = 3.
+
+3. Quan hệ 1:N giữa customers và orders
+
+Theo em hiểu, quan hệ 1:N có nghĩa là một customer có thể có nhiều orders, nhưng mỗi order chỉ thuộc về một customer. Quan hệ này được tạo ra thông qua khóa ngoại customer_id trong bảng orders, liên kết với khóa chính id của bảng customers. Nhờ mối quan hệ này, hệ thống có thể xác định được mỗi đơn hàng thuộc về khách hàng nào và một khách hàng đã có những đơn hàng nào.
+
+4. Xử lý khi schema cần thay đổi
+
+Nếu sau này cần thay đổi schema, trước tiên em sẽ xem thay đổi đó có thể thực hiện bằng ALTER TABLE hay không. Với những thay đổi đơn giản như thêm một cột, em sẽ sử dụng ALTER TABLE để không phải xóa bảng và tạo lại từ đầu. Ví dụ, nếu muốn thêm số điện thoại cho customer, em có thể dùng ALTER TABLE customers ADD COLUMN phone VARCHAR(20);. Nếu thay đổi quá lớn và ảnh hưởng đến nhiều dữ liệu, em sẽ tìm hiểu kỹ trước khi quyết định tạo lại bảng.
