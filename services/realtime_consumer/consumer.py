@@ -112,6 +112,11 @@ def main():
                 (event_id, event_type, event_time, trip_id, trip_duration, pickup_grid, passenger_count, processed_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """, (event_id, event_type, event_time, trip_id, duration, pickup_grid, payload["passenger_count"], now_iso))
+            if cur.rowcount == 0:
+                conn.rollback()
+                consumer.commit()
+                continue
+
 
             # 2. Cập nhật trạng thái active_trips
             if event_type == "trip.started":
@@ -130,7 +135,7 @@ def main():
                     "event_time": event_time,
                     "trip_duration": duration,
                 }
-                alert_producer.send(TOPIC_ALERTS, key=trip_id, value=alert_evt)
+                alert_producer.send(TOPIC_ALERTS, key=trip_id, value=alert_evt).get(timeout=10)
                 cur.execute("""
                     INSERT OR IGNORE INTO trip_alerts (event_id, trip_id, reason, event_time, trip_duration)
                     VALUES (?, ?, ?, ?, ?)
@@ -149,8 +154,9 @@ def main():
                 print(f"Đã xử lý {count} events | Active trips hiện tại: {ACTIVE_TRIPS_GAUGE._value.get()}")
 
         except Exception as e:
-            print(f"[ERROR] Bỏ qua event lỗi tại offset {msg.offset}: {e}")
-            consumer.commit()
+            print(f"[ERROR] Event offset {msg.offset}: {e}")
+            conn.rollback()
+            raise
 
 if __name__ == "__main__":
     main()
