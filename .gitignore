@@ -1,0 +1,11 @@
+# Dữ liệu lớn & database cục bộ
+data/train.csv
+data/realtime.db
+*.db
+*.zip
+
+# Môi trường ảo & biến môi trường bí mật
+.venv/
+.env
+__pycache__/
+*.pyc
